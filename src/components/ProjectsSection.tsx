@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pencil, Play } from 'lucide-react';
+import { UI_STRINGS, type UiStrings } from '../data/translations';
 import type { ProjectCategory, ProjectItem, SiteContent } from '../types/portfolio';
 import { detectSwipeDirection, filterProjects } from '../utils/portfolioLogic';
 import { TiltCard } from './TiltCard';
@@ -9,25 +10,27 @@ interface ProjectsSectionProps {
   projectsSection: SiteContent['projectsSection'];
   projects: ProjectItem[];
   isAdmin: boolean;
+  ui?: UiStrings['projects'];
   onSelectProject: (project: ProjectItem) => void;
   onOpenAdminProject: (projectId?: string) => void;
 }
 
 const CATEGORIES: ProjectCategory[] = [
-  'Tous',
-  'Python & Automatisation',
-  'Bots & Gaming',
-  'Web & Vitrine',
+  'All',
+  'Process Automation',
+  'AI Assistants & RAG',
+  'Custom AI Systems',
 ];
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   projectsSection,
   projects,
   isAdmin,
+  ui = UI_STRINGS.en.projects,
   onSelectProject,
   onOpenAdminProject,
 }) => {
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('Tous');
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
   const [mobileIndex, setMobileIndex] = useState(0);
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -86,7 +89,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             {/* Segmented Filter Controls */}
             <div
               role="tablist"
-              aria-label="Filtrer les projets par domaine"
+              aria-label={ui.filterAria}
               className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl overflow-x-auto max-w-full"
             >
               {CATEGORIES.map((cat) => {
@@ -104,7 +107,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    {cat}
+                    {ui.categoryLabels[cat] ?? cat}
                   </button>
                 );
               })}
@@ -117,7 +120,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 className="inline-flex items-center gap-2 px-4 py-2 min-h-[40px] text-xs font-semibold text-white bg-slate-900 dark:bg-zinc-100 dark:text-zinc-950 hover:bg-slate-800 dark:hover:bg-white rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Gérer projets (Admin)</span>
+                <span>{ui.manageDemos}</span>
               </button>
             )}
           </div>
@@ -141,6 +144,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <ProjectCard
                         project={project}
                         isAdmin={isAdmin}
+                        ui={ui}
                         onSelect={() => onSelectProject(project)}
                         onManage={() => onOpenAdminProject(project.id)}
                       />
@@ -155,21 +159,21 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     type="button"
                     disabled={clampedMobileIdx === 0}
                     onClick={() => setMobileIndex((i) => Math.max(0, i - 1))}
-                    aria-label="Projet précédent"
+                    aria-label={ui.prevPrototype}
                     className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 disabled:opacity-40 text-slate-700 dark:text-zinc-200"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
 
                   <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
-                    Glissez gauche / droite · {clampedMobileIdx + 1} / {filtered.length}
+                    {ui.swipeHint} · {clampedMobileIdx + 1} / {filtered.length}
                   </span>
 
                   <button
                     type="button"
                     disabled={clampedMobileIdx === filtered.length - 1}
                     onClick={() => setMobileIndex((i) => Math.min(filtered.length - 1, i + 1))}
-                    aria-label="Projet suivant"
+                    aria-label={ui.nextPrototype}
                     className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 disabled:opacity-40 text-slate-700 dark:text-zinc-200"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -194,6 +198,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 <ProjectCard
                   project={project}
                   isAdmin={isAdmin}
+                  ui={ui}
                   onSelect={() => onSelectProject(project)}
                   onManage={() => onOpenAdminProject(project.id)}
                 />
@@ -209,6 +214,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 interface ProjectCardProps {
   project: ProjectItem;
   isAdmin: boolean;
+  ui: UiStrings['projects'];
   onSelect: () => void;
   onManage: () => void;
 }
@@ -216,6 +222,7 @@ interface ProjectCardProps {
 const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
   isAdmin,
+  ui,
   onSelect,
   onManage,
 }) => {
@@ -228,7 +235,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         {project.coverImage && !imgError ? (
           <img
             src={project.coverImage}
-            alt={`Aperçu du projet ${project.title}`}
+            alt={`${ui.previewAltPrefix} ${project.title}`}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]"
@@ -269,9 +276,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
         <div>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
-            {project.category} · {project.year} ·{' '}
+            {ui.categoryLabels[project.category] ?? project.category} · {project.year} ·{' '}
             <span className="tabular-nums">
-              {project.demos.length} démo{project.demos.length > 1 ? 's' : ''}
+              {project.demos.length}{' '}
+              {project.demos.length === 1 ? ui.demoSingular : ui.demoPlural}
             </span>
           </p>
           <h3 className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-50 mt-1.5">
@@ -296,7 +304,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Voir les démos ({project.demos.length})</span>
+            <span>
+              {ui.inspectDemos} ({project.demos.length})
+            </span>
           </button>
 
           {isAdmin && (
@@ -306,7 +316,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[42px] text-xs font-medium text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-zinc-700 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Modifier</span>
+              <span>{ui.edit}</span>
             </button>
           )}
         </div>

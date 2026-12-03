@@ -40,13 +40,13 @@ interface AdminProjectsTabProps {
 }
 
 const SANDBOX_OPTIONS: { id: InteractiveSandboxId; label: string }[] = [
-  { id: 'autosort', label: 'Pipeline IA (n8n + Python)' },
-  { id: 'discord-bot', label: 'Bot IA Discord / Telegram' },
-  { id: 'vitrine-calc', label: 'Calculateur de temps économisé' },
-  { id: 'pathfinder', label: 'Visualiseur A* / Dijkstra' },
-  { id: 'orbital', label: 'Simulation orbitale' },
-  { id: 'study-timer', label: 'Minuteur Deep Work' },
-  { id: 'cipher', label: 'Chiffrement César / XOR' },
+  { id: 'autosort', label: 'Automate Pipeline (n8n + Python)' },
+  { id: 'discord-bot', label: 'RAG & Agent Guardrail Console' },
+  { id: 'vitrine-calc', label: 'Operational Capacity Estimator' },
+  { id: 'pathfinder', label: 'Graph Routing Visualizer' },
+  { id: 'orbital', label: 'Orbital Simulation' },
+  { id: 'study-timer', label: 'Focus Timer' },
+  { id: 'cipher', label: 'Cipher Utility' },
 ];
 
 export const AdminProjectsTab: React.FC<AdminProjectsTabProps> = ({
@@ -92,14 +92,14 @@ export const AdminProjectsTab: React.FC<AdminProjectsTabProps> = ({
   const handleAddProject = () => {
     const newProj: ProjectItem = {
       id: `proj-${Date.now()}`,
-      title: 'Nouveau projet client',
-      category: 'Python & Automatisation',
+      title: 'New NexFlow Prototype',
+      category: 'Process Automation',
       year: String(new Date().getFullYear()),
-      summary: 'Problème client → Workflow n8n/Python → Gain de temps mesurable.',
+      summary: 'Operational bottleneck → n8n/Python architecture → Deterministic outcome.',
       framingLine:
-        'Problème : ... → Solution : ... → Stack : n8n, Python → Résultat : ...',
-      description: 'Description détaillée du projet et des bénéfices pour le client.',
-      stack: ['n8n', 'Python', 'OpenAI API'],
+        'Prototype · Architecture: Intake → Processing → Integration & error handling.',
+      description: 'Technical overview of the architecture, stack, and system behavior.',
+      stack: ['n8n', 'Python', 'REST APIs'],
       coverImage: '',
       featured: true,
       demos: [],
@@ -280,20 +280,20 @@ export const AdminProjectsTab: React.FC<AdminProjectsTabProps> = ({
               </div>
               <label className="block space-y-1">
                 <span className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
-                  Catégorie
+                  Category
                 </span>
                 <select
                   value={activeProject.category}
                   onChange={(e) =>
                     updateProject(activeProject.id, {
-                      category: e.target.value as Exclude<ProjectCategory, 'Tous'>,
+                      category: e.target.value as Exclude<ProjectCategory, 'All'>,
                     })
                   }
                   className="w-full px-3 py-2 min-h-[40px] text-sm bg-white dark:bg-zinc-950 border border-slate-200 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100"
                 >
-                  <option value="Python & Automatisation">Python & Automatisation</option>
-                  <option value="Bots & Gaming">Bots & Gaming</option>
-                  <option value="Web & Vitrine">Web & Vitrine</option>
+                  <option value="Process Automation">Process Automation</option>
+                  <option value="AI Assistants & RAG">AI Assistants & RAG</option>
+                  <option value="Custom AI Systems">Custom AI Systems</option>
                 </select>
               </label>
               <AdminInput

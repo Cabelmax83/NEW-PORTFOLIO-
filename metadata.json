@@ -1,6 +1,6 @@
 {
   "name": "Maxence Cabellan — Portfolio NSI & Développement",
-  "description": "Portfolio professionnel de Maxence Cabellan, élève de première en spécialité informatique (NSI) : projets interactifs, gestionnaire de démonstrations multimédias, CV et compétences React, Tailwind CSS, Python et Three.js.",
+  "description": "Official showcase for NexFlow, an AI Automation Studio building business process automation, RAG knowledge assistants, and custom AI agent systems.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -45,13 +45,13 @@ interface AdminStudioModalProps {
 }
 
 const TABS: { id: AdminTabId; label: string }[] = [
-  { id: 'general', label: 'Général & Nav' },
-  { id: 'hero', label: 'Hero & Stats' },
-  { id: 'about', label: 'À propos & CV' },
-  { id: 'services', label: 'Services' },
-  { id: 'projects', label: 'Projets & Démos' },
-  { id: 'testimonials', label: 'Témoignages' },
-  { id: 'contact', label: 'Contact & Réseaux' },
+  { id: 'general', label: 'General & Nav' },
+  { id: 'hero', label: 'Hero & Highlights' },
+  { id: 'about', label: 'Studio & Overview' },
+  { id: 'services', label: 'Offers' },
+  { id: 'projects', label: 'Prototypes & Demos' },
+  { id: 'testimonials', label: 'Blueprints' },
+  { id: 'contact', label: 'Contact & Channels' },
 ];
 
 export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
@@ -174,11 +174,11 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 id="admin-studio-title"
                 className="font-display text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-50 truncate"
               >
-                Administration du portfolio
+                NexFlow Admin Studio
               </h2>
               {user && (
                 <p className="text-xs text-slate-500 dark:text-zinc-400 truncate">
-                  Connecté : {user.email}
+                  Signed in: {user.email}
                 </p>
               )}
             </div>
@@ -194,7 +194,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">Réinitialiser</span>
+                    <span className="hidden sm:inline">Reset Defaults</span>
                   </button>
                 ) : (
                   <div className="flex items-center gap-1.5">
@@ -204,14 +204,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                       onClick={() => void handleResetDefaults()}
                       className="px-2.5 py-1.5 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer"
                     >
-                      Confirmer
+                      Confirm
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
                       className="px-2.5 py-1.5 text-xs text-slate-600 dark:text-zinc-300 cursor-pointer"
                     >
-                      Annuler
+                      Cancel
                     </button>
                   </div>
                 )}
@@ -222,7 +222,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Déconnexion</span>
+                  <span className="hidden sm:inline">Sign out</span>
                 </button>
 
                 <button
@@ -232,7 +232,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[38px] text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{saving ? 'Publication...' : 'Enregistrer & Publier'}</span>
+                  <span>{saving ? 'Publishing...' : 'Save & Publish'}</span>
                 </button>
               </>
             )}
@@ -240,7 +240,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fermer le studio d'administration"
+              aria-label="Close Admin Studio"
               className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -252,9 +252,8 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
         {!isAdmin ? (
           <div className="p-6 space-y-5">
             <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
-              Cet espace est strictement réservé à Maxence Cabellan ({ADMIN_EMAIL}). Connectez-vous
-              avec votre compte Google administrateur pour modifier chaque texte, image, service et
-              projet du site.
+              This workspace is restricted to the NexFlow owner ({ADMIN_EMAIL}). Sign in with your
+              authorized Google admin account to update copy, media, offers, and prototypes.
             </p>
 
             {user && !isAdmin && (
@@ -264,18 +263,17 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
               >
                 <div className="flex items-center gap-2 font-semibold">
                   <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span>Accès refusé pour {user.email}</span>
+                  <span>Access denied for {user.email}</span>
                 </div>
                 <p>
-                  Seul le compte propriétaire vérifié ({ADMIN_EMAIL}) dispose des droits de
-                  modification.
+                  Only the verified owner account ({ADMIN_EMAIL}) has permission to publish changes.
                 </p>
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
                   className="underline font-semibold cursor-pointer"
                 >
-                  Se déconnecter et choisir un autre compte
+                  Sign out and switch account
                 </button>
               </div>
             )}
@@ -292,7 +290,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
               onClick={() => void handleGoogleSignIn()}
               className="w-full py-3 px-4 min-h-[44px] text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-xl transition-colors cursor-pointer"
             >
-              {authBusy ? 'Connexion en cours...' : 'Se connecter avec Google (Admin)'}
+              {authBusy ? 'Signing in...' : 'Sign in with Google (Admin)'}
             </button>
           </div>
         ) : (

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Code2, Cpu, Download, Layers, Printer, Sparkles, Terminal } from 'lucide-react';
+import { UI_STRINGS, type UiStrings } from '../data/translations';
 import type { SiteContent } from '../types/portfolio';
 import { TiltCard } from './TiltCard';
 
@@ -14,6 +15,7 @@ interface AboutSectionProps {
   discordHandle: string;
   cvEducation: SiteContent['cvEducation'];
   cvExperiences: SiteContent['cvExperiences'];
+  ui?: UiStrings['about'];
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({
@@ -24,6 +26,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
   discordHandle,
   cvEducation,
   cvExperiences,
+  ui = UI_STRINGS.en.about,
 }) => {
   const [portraitError, setPortraitError] = useState(false);
 
@@ -33,41 +36,40 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
 
   const handleDownloadTextCv = () => {
     const lines = [
-      `CV — ${about.profile.fullName} — Consultant & Développeur Automatisation IA`,
+      ui.briefTitle,
       heroRole,
-      `Email : ${contactEmail}`,
-      `Discord : ${discordHandle}`,
+      `Email: ${contactEmail}`,
+      `Discord: ${discordHandle}`,
       '',
-      '=== SYNTHÈSE & APPROCHE ===',
+      ui.briefOverviewHeading,
       heroPitch,
-      ...about.values.map((v) => `- ${v.title} : ${v.description}`),
+      ...about.values.map((v) => `- ${v.title}: ${v.description}`),
       '',
-      '=== COMPÉTENCES CLÉS ===',
-      ...about.skills.map((s) => `- ${s.name} (${s.domain}) : ${s.context}`),
+      ui.briefCapabilitiesHeading,
+      ...about.skills.map((s) => `- ${s.name} (${s.domain}): ${s.context}`),
       '',
-      '=== FORMATION ===',
+      ui.briefBackgroundHeading,
       ...cvEducation.flatMap((e) => [
         `${e.period} | ${e.title} (${e.organization})`,
         ...e.details.map((d) => `  - ${d}`),
       ]),
       '',
-      '=== EXPÉRIENCES & PROJETS MARQUANTS ===',
+      ui.briefExperienceHeading,
       ...cvExperiences.flatMap((e) => [
         `${e.period} | ${e.title} (${e.organization})`,
         ...e.details.map((d) => `  - ${d}`),
       ]),
       '',
-      '=== LANGUES & ATOUTS ===',
-      '- Langues : Français (langue maternelle), Anglais (B2 — documentation technique)',
-      '- Atouts : Rigueur technique, autonomie, code documenté et réactivité (n8n, Python, OpenAI)',
-      '- Parcours complémentaire : Double diplôme franco-américain · Spécialité NSI & Mathématiques',
+      ui.briefStandardsHeading,
+      ui.briefStandard1,
+      ui.briefStandard2,
     ];
 
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'CV_Maxence_Cabellan.txt';
+    a.download = ui.briefFilename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -114,14 +116,14 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                 {!portraitError && about.profile.portraitImage ? (
                   <img
                     src={about.profile.portraitImage}
-                    alt={`Portrait de ${about.profile.fullName}`}
+                    alt={ui.emblemAlt}
                     referrerPolicy="no-referrer"
                     onError={() => setPortraitError(true)}
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center font-display text-xl font-bold text-blue-600 dark:text-blue-400">
-                    MC
+                    NF
                   </div>
                 )}
               </div>

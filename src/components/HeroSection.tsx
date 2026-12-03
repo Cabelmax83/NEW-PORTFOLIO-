@@ -1,6 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowDownRight, Layers, Lock, Moon, SlidersHorizontal, Sun } from 'lucide-react';
+import { ArrowDownRight, Globe, Layers, Lock, Moon, SlidersHorizontal, Sun } from 'lucide-react';
+import {
+  SUPPORTED_LANGUAGES,
+  UI_STRINGS,
+  type SupportedLanguage,
+  type UiStrings,
+} from '../data/translations';
 import type { SiteContent } from '../types/portfolio';
 import { Hero3DCanvas } from './Hero3DCanvas';
 
@@ -8,6 +14,10 @@ interface HeroSectionProps {
   hero: SiteContent['hero'];
   isDark: boolean;
   isAdmin: boolean;
+  language: SupportedLanguage;
+  languageLabel?: string;
+  ui?: UiStrings['hero'];
+  onChangeLanguage: (lang: SupportedLanguage) => void;
   onToggleTheme: () => void;
   onNavigate: (sectionId: string) => void;
   onOpenAdminStudio: () => void;
@@ -17,6 +27,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   hero,
   isDark,
   isAdmin,
+  language,
+  languageLabel = UI_STRINGS.en.languageLabel,
+  ui = UI_STRINGS.en.hero,
+  onChangeLanguage,
   onToggleTheme,
   onNavigate,
   onOpenAdminStudio,
@@ -27,7 +41,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       className="relative pt-6 pb-12 md:pt-10 md:pb-16 border-b border-slate-200 dark:border-zinc-800"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Hero Toolbar: Profile Tagline + Owner-Only Admin Trigger + Dark Mode Switch */}
+        {/* Hero Toolbar: Profile Tagline + Owner-Only Admin Trigger + Language Switcher + Dark Mode Switch */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-8 border-b border-slate-200/80 dark:border-zinc-800">
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-zinc-300">
             <span className="font-medium text-slate-900 dark:text-zinc-100">
@@ -43,26 +57,46 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Studio Admin</span>
+                <span>{ui.adminStudio}</span>
                 <Lock className="w-3 h-3 opacity-75" aria-hidden="true" />
               </button>
             )}
 
+            <div className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors duration-150 whitespace-nowrap shrink-0">
+              <Globe className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+              <select
+                aria-label={languageLabel}
+                value={language}
+                onChange={(e) => onChangeLanguage(e.target.value as SupportedLanguage)}
+                className="bg-transparent text-xs font-medium text-slate-700 dark:text-zinc-200 focus:outline-none cursor-pointer"
+              >
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <option
+                    key={lang.code}
+                    value={lang.code}
+                    className="bg-white dark:bg-zinc-900 text-slate-900 dark:text-zinc-100"
+                  >
+                    {lang.shortLabel} · {lang.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               type="button"
               onClick={onToggleTheme}
-              aria-label={isDark ? 'Passer au mode clair' : 'Passer au mode sombre'}
+              aria-label={isDark ? ui.switchToLight : ui.switchToDark}
               className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] text-xs font-medium text-slate-700 dark:text-zinc-200 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-800 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isDark ? (
                 <>
                   <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-                  <span>Mode clair</span>
+                  <span>{ui.lightMode}</span>
                 </>
               ) : (
                 <>
                   <Moon className="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
-                  <span>Mode sombre</span>
+                  <span>{ui.darkMode}</span>
                 </>
               )}
             </button>
@@ -125,6 +159,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               isDark={isDark}
               canvasLabel={hero.canvasLabel}
               canvasHint={hero.canvasHint}
+              canvasAriaLabel={ui.canvasAria}
             />
           </motion.div>
         </div>

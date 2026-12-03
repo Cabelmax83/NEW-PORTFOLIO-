@@ -51,11 +51,41 @@
   animation-play-state: paused;
 }
 
+@keyframes offer-dash-flow {
+  0% {
+    stroke-dashoffset: 24;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes offer-orbit-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.offer-dash-flow {
+  animation: offer-dash-flow 2.8s linear infinite;
+}
+
+.offer-orbit-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: offer-orbit-spin 22s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-marquee {
+  .animate-marquee,
+  .offer-dash-flow,
+  .offer-orbit-spin {
     animation: none;
   }
 }

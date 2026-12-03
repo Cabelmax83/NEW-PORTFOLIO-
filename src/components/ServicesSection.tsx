@@ -1,16 +1,22 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { UI_STRINGS, type UiStrings } from '../data/translations';
 import type { SiteContent } from '../types/portfolio';
+import { OfferVisualCanvas, resolveOfferVariant } from './OfferVisualCanvas';
 import { TiltCard } from './TiltCard';
 
 interface ServicesSectionProps {
   services: SiteContent['services'];
+  isDark: boolean;
+  careStrings?: UiStrings['servicesCare'];
   onSelectPackage: (packageName: string, price: string) => void;
 }
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({
   services,
+  isDark,
+  careStrings = UI_STRINGS.en.servicesCare,
   onSelectPackage,
 }) => {
   return (
@@ -31,14 +37,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {services.packages.map((pkg, idx) => (
             <motion.div
               key={pkg.id || idx}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.32, delay: idx * 0.04 }}
+              transition={{ duration: 0.32, delay: idx * 0.05 }}
               className="h-full"
             >
               <TiltCard maxTilt={3.5} className="h-full">
@@ -50,6 +56,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   }`}
                 >
                   <div className="space-y-4">
+                    <OfferVisualCanvas
+                      variant={resolveOfferVariant(pkg.id || pkg.name, idx)}
+                      isDark={isDark}
+                    />
+
                     <div className="space-y-1">
                       <p
                         className={`text-xs font-medium ${
@@ -106,6 +117,40 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               </TiltCard>
             </motion.div>
           ))}
+        </div>
+
+        {/* Optional Ongoing Maintenance Add-On + Pricing Transparency Note */}
+        <div className="mt-8 p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-1.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <ShieldCheck
+                className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                {careStrings.badge}
+              </span>
+              <span className="text-xs text-slate-400 dark:text-zinc-500">·</span>
+              <span className="font-display text-sm font-bold text-slate-900 dark:text-zinc-50">
+                {careStrings.title}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+              {careStrings.description}
+            </p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              {careStrings.disclosure}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onSelectPackage(careStrings.packageName, careStrings.packagePrice)}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] text-xs sm:text-sm font-semibold text-slate-900 dark:text-zinc-100 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98]"
+          >
+            <span>{careStrings.ctaLabel}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

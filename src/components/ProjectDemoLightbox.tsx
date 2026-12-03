@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pencil, X } from 'lucide-react';
+import { UI_STRINGS, type UiStrings } from '../data/translations';
 import type { DemoMediaItem, ProjectItem } from '../types/portfolio';
 import { detectSwipeDirection, formatEmbedUrl } from '../utils/portfolioLogic';
 import { loadMediaBlobUrl } from '../utils/mediaStorage';
@@ -8,6 +9,9 @@ import { InteractiveDemoSandbox } from './InteractiveDemoSandbox';
 interface ProjectDemoLightboxProps {
   project: ProjectItem | null;
   isAdmin: boolean;
+  ui?: UiStrings['lightbox'];
+  sandboxUi?: UiStrings['sandboxes'];
+  projectStrings?: Pick<UiStrings['projects'], 'categoryLabels' | 'demoSingular' | 'demoPlural'>;
   onClose: () => void;
   onOpenAdminForProject: (projectId: string) => void;
 }
@@ -15,6 +19,9 @@ interface ProjectDemoLightboxProps {
 export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
   project,
   isAdmin,
+  ui = UI_STRINGS.en.lightbox,
+  sandboxUi = UI_STRINGS.en.sandboxes,
+  projectStrings = UI_STRINGS.en.projects,
   onClose,
   onOpenAdminForProject,
 }) => {
@@ -132,8 +139,8 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
         <div className="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-zinc-800 flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs text-slate-500 dark:text-zinc-400">
-              {project.category} · {project.year} · {demos.length}{' '}
-              {demos.length > 1 ? 'démonstrations' : 'démonstration'}
+              {projectStrings.categoryLabels[project.category] ?? project.category} · {project.year} ·{' '}
+              {demos.length} {demos.length === 1 ? projectStrings.demoSingular : projectStrings.demoPlural}
             </p>
             <h2
               id="lightbox-title"
@@ -151,7 +158,7 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Modifier (Admin)</span>
+                <span className="hidden sm:inline">{ui.editAdmin}</span>
                 <span className="sm:hidden">Admin</span>
               </button>
             )}
@@ -159,7 +166,7 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Fermer la fenêtre de démonstration"
+              aria-label={ui.closeAria}
               className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -186,7 +193,7 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
                     <button
                       type="button"
                       onClick={goPrev}
-                      aria-label="Démonstration précédente"
+                      aria-label={ui.prevAria}
                       className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
@@ -197,7 +204,7 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
                     <button
                       type="button"
                       onClick={goNext}
-                      aria-label="Démonstration suivante"
+                      aria-label={ui.nextAria}
                       className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -207,7 +214,7 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
               </div>
 
               {currentDemo.kind === 'interactive' && currentDemo.sandboxId && (
-                <InteractiveDemoSandbox sandboxId={currentDemo.sandboxId} />
+                <InteractiveDemoSandbox sandboxId={currentDemo.sandboxId} ui={sandboxUi} />
               )}
 
               {currentDemo.kind === 'image' && resolvedMediaSrc && (
@@ -266,7 +273,7 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
           ) : (
             <div className="py-12 px-6 text-center rounded-xl border border-dashed border-slate-300 dark:border-zinc-700">
               <p className="text-sm font-medium text-slate-800 dark:text-zinc-200">
-                Aucune démonstration multimédia n’est encore publiée pour ce projet.
+                {ui.emptyState}
               </p>
               {isAdmin && (
                 <button
@@ -274,7 +281,7 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
                   onClick={() => onOpenAdminForProject(project.id)}
                   className="mt-4 px-4 py-2 min-h-[40px] text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
                 >
-                  Ajouter une démonstration (Admin)
+                  {ui.addDemoAdmin}
                 </button>
               )}
             </div>
@@ -286,10 +293,10 @@ export const ProjectDemoLightbox: React.FC<ProjectDemoLightboxProps> = ({
               {project.description}
             </p>
             <p className="text-xs text-slate-500 dark:text-zinc-400">
-              Technologies : {project.stack.join(' · ')}
+              {ui.stackPrefix} {project.stack.join(' · ')}
             </p>
             <p className="sm:hidden text-[11px] text-slate-400 dark:text-zinc-500 pt-1">
-              Astuce tactile : glissez horizontalement pour changer de démo, ou vers le bas pour fermer.
+              {ui.touchTip}
             </p>
           </div>
         </div>

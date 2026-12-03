@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, ExternalLink, Mail, MapPin, MessageSquare, Send } from 'lucide-react';
+import { UI_STRINGS, type UiStrings } from '../data/translations';
 import type { ContactFormData, SiteContent, ValidationErrors } from '../types/portfolio';
 import { isSafeHttpOrDataUrl, validateContactForm } from '../utils/portfolioLogic';
 
@@ -8,6 +9,7 @@ interface ContactSectionProps {
   contactSection: SiteContent['contactSection'];
   contactInfo: SiteContent['contactInfo'];
   preselectedSubject?: string;
+  ui?: UiStrings['contact'];
 }
 
 export const ContactSection: React.FC<ContactSectionProps> = ({
@@ -15,6 +17,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   contactSection,
   contactInfo,
   preselectedSubject = '',
+  ui = UI_STRINGS.en.contact,
 }) => {
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
@@ -33,6 +36,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
       setSubmitted(false);
     }
   }, [preselectedSubject]);
+
+  React.useEffect(() => {
+    if (Object.keys(errors).length > 0) {
+      setErrors(validateContactForm(formData, ui.validation).errors);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ui]);
 
   const handleCopyEmail = async () => {
     try {
@@ -56,7 +66,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const check = validateContactForm(formData);
+    const check = validateContactForm(formData, ui.validation);
     if (!check.valid) {
       setErrors(check.errors);
       setSubmitted(false);
@@ -67,10 +77,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
   };
 
   const mailtoHref = `mailto:${contactInfo.email}?subject=${encodeURIComponent(
-    formData.subject || 'Demande d’accompagnement & automatisation IA',
+    formData.subject || ui.defaultSubject,
   )}&body=${encodeURIComponent(
     formData.message
-      ? `Bonjour ${brandName},\n\n${formData.message}\n\nCordialement,\n${formData.name} (${formData.email})`
+      ? `${ui.greeting} ${brandName},\n\n${formData.message}\n\n${ui.closing}\n${formData.name} (${formData.email})`
       : '',
   )}`;
 
@@ -111,18 +121,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    aria-label="Copier l'adresse e-mail"
+                    aria-label={ui.copyEmailAria}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 rounded-lg transition-colors cursor-pointer"
                   >
                     {copiedEmail ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Copié</span>
+                        <span>{ui.copied}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>Copier</span>
+                        <span>{ui.copy}</span>
                       </>
                     )}
                   </button>
@@ -147,18 +157,18 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyDiscord}
-                    aria-label="Copier l'identifiant Discord"
+                    aria-label={ui.copyDiscordAria}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs font-medium bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-800 dark:text-zinc-200 rounded-lg transition-colors cursor-pointer"
                   >
                     {copiedDiscord ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Copié</span>
+                        <span>{ui.copied}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>Copier</span>
+                        <span>{ui.copy}</span>
                       </>
                     )}
                   </button>
@@ -313,11 +323,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 role="status"
                 className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200 space-y-2"
               >
-                <p className="font-semibold">Message validé pour {brandName}.</p>
+                <p className="font-semibold">
+                  {ui.validatedPrefix} {brandName}.
+                </p>
                 <p>
-                  Expédiez-le directement via votre messagerie :{' '}
+                  {ui.sendViaClient}{' '}
                   <a href={mailtoHref} className="underline font-semibold">
-                    Ouvrir dans votre client mail
+                    {ui.openClientLink}
                   </a>
                   .
                 </p>

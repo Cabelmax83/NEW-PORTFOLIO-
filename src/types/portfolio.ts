@@ -1,8 +1,8 @@
 export type ProjectCategory =
-  | 'Tous'
-  | 'Python & Automatisation'
-  | 'Bots & Gaming'
-  | 'Web & Vitrine';
+  | 'All'
+  | 'Process Automation'
+  | 'AI Assistants & RAG'
+  | 'Custom AI Systems';
 
 export type DemoMediaKind = 'interactive' | 'image' | 'video' | 'embed';
 
@@ -29,7 +29,7 @@ export interface DemoMediaItem {
 export interface ProjectItem {
   id: string;
   title: string;
-  category: Exclude<ProjectCategory, 'Tous'>;
+  category: Exclude<ProjectCategory, 'All'>;
   year: string;
   summary: string;
   framingLine: string;

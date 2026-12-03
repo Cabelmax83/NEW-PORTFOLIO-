@@ -296,7 +296,7 @@ export function filterProjects(
 ): ProjectItem[] {
   const normalizedQuery = searchQuery.trim().toLowerCase();
   return projects.filter((project) => {
-    const matchesCategory = category === 'Tous' || project.category === category;
+    const matchesCategory = category === 'All' || project.category === category;
     if (!matchesCategory) return false;
     if (!normalizedQuery) return true;
     const haystack = [project.title, project.category, project.summary, ...project.stack]
@@ -427,7 +427,7 @@ export function validateDemoInput(input: DemoDraftInput): {
   if (!input.title.trim() || input.title.trim().length < 2) {
     return {
       valid: false,
-      error: 'Veuillez saisir un titre de démonstration (au moins 2 caractères).',
+      error: 'Please enter a demo title (at least 2 characters).',
     };
   }
   if (input.kind !== 'interactive') {
@@ -435,36 +435,42 @@ export function validateDemoInput(input: DemoDraftInput): {
     if (!hasUrl && !input.hasUploadedFile) {
       return {
         valid: false,
-        error: 'Ajoutez un fichier multimédia ou une URL valide (https://...).',
+        error: 'Please attach a media file or enter a valid URL (https://...).',
       };
     }
     if (hasUrl && !isSafeHttpOrDataUrl(input.url!)) {
       return {
         valid: false,
-        error: 'L’URL fournie doit utiliser un protocole valide (https:// ou http://).',
+        error: 'The provided URL must use a valid protocol (https:// or http://).',
       };
     }
   }
   return { valid: true };
 }
 
-export function validateContactForm(data: ContactFormData): {
+export function validateContactForm(
+  data: ContactFormData,
+  customMessages?: Partial<ValidationErrors>,
+): {
   valid: boolean;
   errors: ValidationErrors;
 } {
   const errors: ValidationErrors = {};
   if (!data.name.trim() || data.name.trim().length < 2) {
-    errors.name = 'Veuillez indiquer votre nom (minimum 2 caractères).';
+    errors.name =
+      customMessages?.name || 'Please enter your name (at least 2 characters).';
   }
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!data.email.trim() || !emailRegex.test(data.email.trim())) {
-    errors.email = 'Veuillez saisir une adresse e-mail valide.';
+    errors.email = customMessages?.email || 'Please enter a valid email address.';
   }
   if (!data.subject.trim() || data.subject.trim().length < 3) {
-    errors.subject = 'Indiquez un objet pour votre message.';
+    errors.subject =
+      customMessages?.subject || 'Please enter a subject for your inquiry.';
   }
   if (!data.message.trim() || data.message.trim().length < 10) {
-    errors.message = 'Votre message doit contenir au moins 10 caractères.';
+    errors.message =
+      customMessages?.message || 'Your message must be at least 10 characters long.';
   }
   return {
     valid: Object.keys(errors).length === 0,

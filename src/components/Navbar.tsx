@@ -1,14 +1,21 @@
 import React from 'react';
 import { Briefcase, FolderKanban, Home, Mail } from 'lucide-react';
+import { UI_STRINGS, type UiStrings } from '../data/translations';
 import type { SiteContent } from '../types/portfolio';
 
 interface NavbarProps {
   site: SiteContent['site'];
   activeSection: string;
   onNavigate: (sectionId: string) => void;
+  ui?: UiStrings['nav'];
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ site, activeSection, onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  site,
+  activeSection,
+  onNavigate,
+  ui = UI_STRINGS.en.nav,
+}) => {
   const navItems = [
     { id: 'apropos', label: site.navLabels.apropos },
     { id: 'services', label: site.navLabels.services },
@@ -36,7 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({ site, activeSection, onNavigate 
 
           {/* Zone 2: Clean single-line navigation links */}
           <nav
-            aria-label="Navigation principale"
+            aria-label={ui.primaryAria}
             className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-600 dark:text-zinc-300"
           >
             {navItems.map((item) => {
@@ -82,12 +89,12 @@ export const Navbar: React.FC<NavbarProps> = ({ site, activeSection, onNavigate 
 
       {/* Mobile Ergonomic Thumb-Zone Bottom Bar */}
       <nav
-        aria-label="Navigation tactile mobile"
+        aria-label={ui.mobileAria}
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 pb-safe bg-white/95 dark:bg-zinc-950/95 border-t border-slate-200 dark:border-zinc-800 no-print"
       >
         <div className="grid grid-cols-4 h-full max-w-md mx-auto">
           {[
-            { id: 'accueil', label: 'Accueil', icon: Home },
+            { id: 'accueil', label: ui.home, icon: Home },
             { id: 'services', label: site.navLabels.services, icon: Briefcase },
             { id: 'projets', label: site.navLabels.projets, icon: FolderKanban },
             { id: 'contact', label: site.navLabels.contact, icon: Mail },

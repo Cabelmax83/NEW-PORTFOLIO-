@@ -16,22 +16,27 @@ import {
   validateDemoInput,
 } from './portfolioLogic';
 import { DEFAULT_SITE_CONTENT } from '../data/portfolioData';
+import {
+  LOCALIZED_SITE_CONTENT,
+  SUPPORTED_LANGUAGES,
+  UI_STRINGS,
+} from '../data/translations';
 import type { DemoMediaItem, ProjectItem } from '../types/portfolio';
 
 const sampleDemos: DemoMediaItem[] = [
   {
     id: 'd1',
     kind: 'interactive',
-    title: 'Simulateur A*',
-    caption: 'Grille temps réel',
-    sandboxId: 'pathfinder',
+    title: 'Pipeline Simulator',
+    caption: 'Interactive routing demo',
+    sandboxId: 'autosort',
     createdAt: '2026-10-01',
   },
   {
     id: 'd2',
     kind: 'image',
-    title: 'Capture isométrique',
-    caption: 'Vue d’ensemble',
+    title: 'Architecture View',
+    caption: 'System diagram',
     url: '/src/assets/images/sample.jpg',
     createdAt: '2026-10-02',
   },
@@ -40,24 +45,24 @@ const sampleDemos: DemoMediaItem[] = [
 const sampleProjects: ProjectItem[] = [
   {
     id: 'p1',
-    title: 'AutoSort Python',
-    category: 'Python & Automatisation',
+    title: 'NexFlow Automate Prototype',
+    category: 'Process Automation',
     year: '2026',
-    summary: 'Tri automatique de fichiers',
-    framingLine: 'Contexte → Problème → Solution → Stack → Résultat',
-    description: 'Description complète',
-    stack: ['Python', 'pathlib'],
+    summary: 'Automated lead routing and classification',
+    framingLine: 'Prototype → Intake → Processing → Output',
+    description: 'Full prototype description',
+    stack: ['n8n', 'Python'],
     demos: sampleDemos,
   },
   {
     id: 'p2',
-    title: 'Vitrine Pro',
-    category: 'Web & Vitrine',
+    title: 'NexFlow Systems Prototype',
+    category: 'Custom AI Systems',
     year: '2026',
-    summary: 'Landing page services',
-    framingLine: 'Contexte → Problème → Solution → Stack → Résultat',
-    description: 'Application web moderne',
-    stack: ['React', 'Tailwind CSS'],
+    summary: 'Multi-agent orchestration architecture',
+    framingLine: 'Prototype → Planner → Tools → Guardrails',
+    description: 'Custom multi-agent system',
+    stack: ['Python', 'APIs'],
     demos: [],
   },
 ];
@@ -66,7 +71,7 @@ test('isAuthorizedAdminEmail verifies exact admin email and emailVerified flag',
   assert.equal(isAuthorizedAdminEmail('maxencecabellan@gmail.com', true, 'maxencecabellan@gmail.com'), true);
   assert.equal(isAuthorizedAdminEmail('MAXENCECABELLAN@gmail.com', true, 'maxencecabellan@gmail.com'), true);
   assert.equal(isAuthorizedAdminEmail('maxencecabellan@gmail.com', false, 'maxencecabellan@gmail.com'), false);
-  assert.equal(isAuthorizedAdminEmail('visiteur@gmail.com', true, 'maxencecabellan@gmail.com'), false);
+  assert.equal(isAuthorizedAdminEmail('visitor@gmail.com', true, 'maxencecabellan@gmail.com'), false);
   assert.equal(isAuthorizedAdminEmail(null, true, 'maxencecabellan@gmail.com'), false);
 });
 
@@ -74,16 +79,16 @@ test('mergeRemoteSiteContent merges partial Firestore payloads safely over defau
   const merged = mergeRemoteSiteContent(
     DEFAULT_SITE_CONTENT,
     {
-      hero: { headline: 'Nouveau titre Hero personnalisé' },
-      site: { brandName: 'Maxence Studio' },
+      hero: { headline: 'Custom Hero Headline' },
+      site: { brandName: 'NexFlow Studio' },
     },
     {
       projects: sampleProjects,
     },
   );
-  assert.equal(merged.hero.headline, 'Nouveau titre Hero personnalisé');
+  assert.equal(merged.hero.headline, 'Custom Hero Headline');
   assert.equal(merged.hero.primaryCtaLabel, DEFAULT_SITE_CONTENT.hero.primaryCtaLabel);
-  assert.equal(merged.site.brandName, 'Maxence Studio');
+  assert.equal(merged.site.brandName, 'NexFlow Studio');
   assert.equal(merged.projects.length, 2);
   assert.equal(merged.services.packages.length, DEFAULT_SITE_CONTENT.services.packages.length);
 });
@@ -104,18 +109,18 @@ test('buildSiteGeneralPayload and buildSiteProjectsPayload clamp oversized strin
 });
 
 test('filterProjects filters by category and search query', () => {
-  assert.equal(filterProjects(sampleProjects, 'Tous').length, 2);
-  assert.equal(filterProjects(sampleProjects, 'Web & Vitrine').length, 1);
-  assert.equal(filterProjects(sampleProjects, 'Tous', 'python').length, 1);
-  assert.equal(filterProjects(sampleProjects, 'Bots & Gaming').length, 0);
+  assert.equal(filterProjects(sampleProjects, 'All').length, 2);
+  assert.equal(filterProjects(sampleProjects, 'Custom AI Systems').length, 1);
+  assert.equal(filterProjects(sampleProjects, 'All', 'n8n').length, 1);
+  assert.equal(filterProjects(sampleProjects, 'AI Assistants & RAG').length, 0);
 });
 
 test('addDemoToProject and removeDemoFromProject mutate immutably', () => {
   const extra: DemoMediaItem = {
     id: 'd3',
     kind: 'video',
-    title: 'Vidéo démo',
-    caption: 'Parcours complet',
+    title: 'Walkthrough video',
+    caption: 'End-to-end flow',
     url: 'https://example.com/demo.mp4',
     createdAt: '2026-11-01',
   };
@@ -153,8 +158,8 @@ test('validateDemoInput validates title and source requirements', () => {
   );
   assert.equal(
     validateDemoInput({
-      title: 'Capture UI',
-      caption: 'Mode sombre',
+      title: 'UI Capture',
+      caption: 'Dark mode',
       kind: 'image',
       url: 'javascript:bad()',
     }).valid,
@@ -162,8 +167,8 @@ test('validateDemoInput validates title and source requirements', () => {
   );
   assert.equal(
     validateDemoInput({
-      title: 'Capture UI',
-      caption: 'Mode sombre',
+      title: 'UI Capture',
+      caption: 'Dark mode',
       kind: 'image',
       hasUploadedFile: true,
     }).valid,
@@ -176,7 +181,7 @@ test('validateContactForm detects empty or invalid fields and accepts valid inpu
     name: 'M',
     email: 'not-an-email',
     subject: '',
-    message: 'Court',
+    message: 'Short',
   });
   assert.equal(invalid.valid, false);
   assert.ok(invalid.errors.name);
@@ -185,10 +190,10 @@ test('validateContactForm detects empty or invalid fields and accepts valid inpu
   assert.ok(invalid.errors.message);
 
   const valid = validateContactForm({
-    name: 'Camille Dupont',
-    email: 'camille@entreprise.fr',
-    subject: 'Stage découverte informatique',
-    message: 'Bonjour Maxence, votre portfolio est très soigné. Seriez-vous disponible ?',
+    name: 'Alex Morgan',
+    email: 'alex@company.com',
+    subject: 'NexFlow Intelligence Inquiry',
+    message: 'Hello NexFlow team, we want to automate our internal support knowledge base.',
   });
   assert.equal(valid.valid, true);
   assert.deepEqual(valid.errors, {});
@@ -201,20 +206,51 @@ test('detectSwipeDirection recognizes left, right, down, and ignores small jitte
   assert.equal(detectSwipeDirection(100, 100, 115, 110), null);
 });
 
-test('DEFAULT_SITE_CONTENT stays within Firestore bounds and uses real estate agency offers', () => {
-  assert.equal(DEFAULT_SITE_CONTENT.hero.roleBadge, 'Automatisation IA pour Agences Immobilières');
-  assert.equal(
-    DEFAULT_SITE_CONTENT.hero.headline,
-    'Automatisez votre agence immobilière et signez plus de mandats.',
-  );
-  assert.equal(DEFAULT_SITE_CONTENT.services.packages.length, 8);
-  assert.ok(DEFAULT_SITE_CONTENT.services.packages.some((p) => p.name === 'LeadFlow'));
-  assert.ok(DEFAULT_SITE_CONTENT.services.packages.some((p) => p.name === 'Optimisity Care'));
-  assert.ok(DEFAULT_SITE_CONTENT.about.skills.some((s) => s.highlights.includes('n8n')));
+test('DEFAULT_SITE_CONTENT stays within Firestore bounds and contains the 3 NexFlow offers', () => {
+  assert.equal(DEFAULT_SITE_CONTENT.site.brandName, 'NexFlow');
+  assert.equal(DEFAULT_SITE_CONTENT.services.packages.length, 3);
+  assert.equal(DEFAULT_SITE_CONTENT.services.packages[0].name, 'NexFlow Automate');
+  assert.equal(DEFAULT_SITE_CONTENT.services.packages[0].price, 'Starting at €199');
+  assert.equal(DEFAULT_SITE_CONTENT.services.packages[1].name, 'NexFlow Intelligence');
+  assert.equal(DEFAULT_SITE_CONTENT.services.packages[1].price, 'Starting at €399');
+  assert.equal(DEFAULT_SITE_CONTENT.services.packages[2].name, 'NexFlow Systems');
+  assert.equal(DEFAULT_SITE_CONTENT.services.packages[2].price, 'Starting at €699');
 
   const serialized = JSON.stringify(DEFAULT_SITE_CONTENT);
-  assert.equal(/nexus|nbmp|10h15|\bnsm\b|\bmrr\b|retainer/i.test(serialized), false);
+  assert.equal(/nexus|nbmp|leadflow|docuflow|flowsync|optimisity/i.test(serialized), false);
 
   const sanitized = sanitizeSiteContentForFirestore(DEFAULT_SITE_CONTENT);
   assert.deepEqual(sanitized, DEFAULT_SITE_CONTENT);
+});
+
+test('SUPPORTED_LANGUAGES provides complete translations and preserves core NexFlow structure', () => {
+  assert.deepEqual(
+    SUPPORTED_LANGUAGES.map((l) => l.code),
+    ['en', 'fr', 'es', 'de'],
+  );
+
+  for (const lang of SUPPORTED_LANGUAGES) {
+    const content = LOCALIZED_SITE_CONTENT[lang.code];
+    const ui = UI_STRINGS[lang.code];
+    assert.ok(content, `Missing content for ${lang.code}`);
+    assert.ok(ui, `Missing UI strings for ${lang.code}`);
+    assert.equal(content.site.brandName, 'NexFlow');
+    assert.equal(content.services.packages.length, 3);
+    assert.equal(content.services.packages[0].name, 'NexFlow Automate');
+    assert.equal(content.services.packages[1].name, 'NexFlow Intelligence');
+    assert.equal(content.services.packages[2].name, 'NexFlow Systems');
+    assert.equal(content.projects.length, 3);
+    assert.equal(ui.sandboxes.assistant.quizzes.length, 2);
+
+    const sanitized = sanitizeSiteContentForFirestore(content);
+    assert.deepEqual(sanitized, content);
+  }
+
+  const frValidation = validateContactForm(
+    { name: '', email: 'bad', subject: '', message: '' },
+    UI_STRINGS.fr.contact.validation,
+  );
+  assert.equal(frValidation.valid, false);
+  assert.equal(frValidation.errors.name, UI_STRINGS.fr.contact.validation.name);
+  assert.equal(frValidation.errors.email, UI_STRINGS.fr.contact.validation.email);
 });

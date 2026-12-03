@@ -6,12 +6,14 @@ interface Hero3DCanvasProps {
   isDark: boolean;
   canvasLabel?: string;
   canvasHint?: string;
+  canvasAriaLabel?: string;
 }
 
 export const Hero3DCanvas: React.FC<Hero3DCanvasProps> = ({
   isDark,
-  canvasLabel = 'Système interactif · Automatisation & Code',
-  canvasHint = 'Glisser avec la souris ou le doigt',
+  canvasLabel = 'NexFlow Core · Interactive 3D System',
+  canvasHint = 'Drag to inspect architecture',
+  canvasAriaLabel = 'Interactive 3D scene representing an intelligent AI automation core and orbital nodes',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isDarkRef = useRef(isDark);
@@ -309,7 +311,7 @@ export const Hero3DCanvas: React.FC<Hero3DCanvasProps> = ({
     <div className="relative h-full min-h-[290px] sm:min-h-[360px] lg:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-gradient-to-br from-slate-50 to-blue-50/50 dark:from-zinc-900 dark:to-zinc-950 flex flex-col">
       <div
         ref={containerRef}
-        aria-label="Scène 3D interactive représentant un noyau algorithmique et orbital"
+        aria-label={canvasAriaLabel}
         className="flex-1 w-full cursor-grab active:cursor-grabbing touch-none"
       />
       <div className="px-4 py-2.5 border-t border-slate-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">

@@ -2,6 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { onAuthStateChanged } from 'firebase/auth';
 import { DEFAULT_SITE_CONTENT } from './data/portfolioData';
+import {
+  LOCALIZED_SITE_CONTENT,
+  SUPPORTED_LANGUAGES,
+  UI_STRINGS,
+  type SupportedLanguage,
+} from './data/translations';
 import { auth } from './firebase';
 import type { SiteContent } from './types/portfolio';
 import { detectSwipeDirection } from './utils/portfolioLogic';
@@ -19,8 +25,23 @@ import { ProjectDemoLightbox } from './components/ProjectDemoLightbox';
 import { AdminStudioModal, type AdminTabId } from './components/AdminStudioModal';
 
 const SECTION_ORDER = ['accueil', 'apropos', 'services', 'projets', 'temoignages', 'contact'];
+const LANGUAGE_STORAGE_KEY = 'nexflow_lang';
+
+function getInitialLanguage(): SupportedLanguage {
+  if (typeof window === 'undefined') return 'en';
+  try {
+    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (saved && SUPPORTED_LANGUAGES.some((l) => l.code === saved)) {
+      return saved as SupportedLanguage;
+    }
+  } catch {
+    // Ignore storage read restrictions
+  }
+  return 'en';
+}
 
 export default function App() {
+  const [language, setLanguage] = useState<SupportedLanguage>(getInitialLanguage);
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof document !== 'undefined') {
       return document.documentElement.classList.contains('dark');
@@ -77,6 +98,21 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  const handleChangeLanguage = useCallback((nextLang: SupportedLanguage) => {
+    setLanguage(nextLang);
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLang);
+    } catch {
+      // Ignore storage write restrictions
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language;
+    }
+  }, [language]);
 
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
@@ -159,9 +195,35 @@ export default function App() {
     }
   };
 
+  const ui = UI_STRINGS[language];
+
+  const displayContent = useMemo<SiteContent>(() => {
+    if (language === 'en') return siteContent;
+    const loc = LOCALIZED_SITE_CONTENT[language];
+    return {
+      ...loc,
+      about: {
+        ...loc.about,
+        profile: {
+          ...loc.about.profile,
+          portraitImage: siteContent.about.profile.portraitImage || loc.about.profile.portraitImage,
+        },
+      },
+      contactInfo: {
+        ...loc.contactInfo,
+        email: siteContent.contactInfo.email,
+        discordHandle: siteContent.contactInfo.discordHandle,
+        discordUrl: siteContent.contactInfo.discordUrl,
+        githubUrl: siteContent.contactInfo.githubUrl,
+        linkedinUrl: siteContent.contactInfo.linkedinUrl,
+        maltUrl: siteContent.contactInfo.maltUrl,
+      },
+    };
+  }, [language, siteContent]);
+
   const selectedProject = useMemo(
-    () => siteContent.projects.find((p) => p.id === selectedProjectId) || null,
-    [siteContent.projects, selectedProjectId],
+    () => displayContent.projects.find((p) => p.id === selectedProjectId) || null,
+    [displayContent.projects, selectedProjectId],
   );
 
   return (
@@ -171,42 +233,51 @@ export default function App() {
       className="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200"
     >
       <Navbar
-        site={siteContent.site}
+        site={displayContent.site}
         activeSection={activeSection}
         onNavigate={navigateToSection}
+        ui={ui.nav}
       />
 
       <main>
         <HeroSection
-          hero={siteContent.hero}
+          hero={displayContent.hero}
           isDark={isDark}
           isAdmin={isAdmin}
+          language={language}
+          languageLabel={ui.languageLabel}
+          ui={ui.hero}
+          onChangeLanguage={handleChangeLanguage}
           onToggleTheme={toggleTheme}
           onNavigate={navigateToSection}
           onOpenAdminStudio={() => setAdminModal({ open: true, tab: 'hero' })}
         />
 
-        <MarqueeDivider items={siteContent.site.marqueeItems} />
+        <MarqueeDivider items={displayContent.site.marqueeItems} />
 
         <AboutSection
-          about={siteContent.about}
-          heroRole={siteContent.hero.roleBadge}
-          heroPitch={siteContent.hero.pitch}
-          contactEmail={siteContent.contactInfo.email}
-          discordHandle={siteContent.contactInfo.discordHandle}
-          cvEducation={siteContent.cvEducation}
-          cvExperiences={siteContent.cvExperiences}
+          about={displayContent.about}
+          heroRole={displayContent.hero.roleBadge}
+          heroPitch={displayContent.hero.pitch}
+          contactEmail={displayContent.contactInfo.email}
+          discordHandle={displayContent.contactInfo.discordHandle}
+          cvEducation={displayContent.cvEducation}
+          cvExperiences={displayContent.cvExperiences}
+          ui={ui.about}
         />
 
         <ServicesSection
-          services={siteContent.services}
+          services={displayContent.services}
+          isDark={isDark}
+          careStrings={ui.servicesCare}
           onSelectPackage={handleSelectPackage}
         />
 
         <ProjectsSection
-          projectsSection={siteContent.projectsSection}
-          projects={siteContent.projects}
+          projectsSection={displayContent.projectsSection}
+          projects={displayContent.projects}
           isAdmin={isAdmin}
+          ui={ui.projects}
           onSelectProject={(project) => setSelectedProjectId(project.id)}
           onOpenAdminProject={(projectId) =>
             setAdminModal({ open: true, tab: 'projects', projectId })
@@ -214,21 +285,26 @@ export default function App() {
         />
 
         <TestimonialsSection
-          testimonialsSection={siteContent.testimonialsSection}
-          testimonials={siteContent.testimonials}
+          testimonialsSection={displayContent.testimonialsSection}
+          testimonials={displayContent.testimonials}
         />
 
         <ContactSection
-          brandName={siteContent.site.brandName}
-          contactSection={siteContent.contactSection}
-          contactInfo={siteContent.contactInfo}
+          brandName={displayContent.site.brandName}
+          contactSection={displayContent.contactSection}
+          contactInfo={displayContent.contactInfo}
           preselectedSubject={preselectedSubject}
+          ui={ui.contact}
         />
       </main>
 
       <Footer
-        site={siteContent.site}
+        site={displayContent.site}
         isAdmin={isAdmin}
+        language={language}
+        languageLabel={ui.languageLabel}
+        ui={ui.footer}
+        onChangeLanguage={handleChangeLanguage}
         onNavigate={navigateToSection}
         onOpenAdmin={() => setAdminModal({ open: true, tab: 'general' })}
       />
@@ -236,6 +312,9 @@ export default function App() {
       <ProjectDemoLightbox
         project={selectedProject}
         isAdmin={isAdmin}
+        ui={ui.lightbox}
+        sandboxUi={ui.sandboxes}
+        projectStrings={ui.projects}
         onClose={() => setSelectedProjectId(null)}
         onOpenAdminForProject={(projectId) => {
           setSelectedProjectId(null);
